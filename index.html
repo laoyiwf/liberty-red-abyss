@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#160307">
+<title>LIBERTY — THE RED ABYSS</title>
+<style>
+:root{--red:#a8172d;--hot:#ff526b;--pink:#e7a0aa;--ink:#100205;--panel:rgba(28,4,10,.88)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#f3c5cb;font-family:Georgia,'Times New Roman',serif;background:
+radial-gradient(ellipse at 50% 20%,rgba(139,10,31,.35),transparent 45%),
+radial-gradient(ellipse at 15% 80%,rgba(106,0,18,.25),transparent 35%),
+linear-gradient(145deg,#090103,#26050d 55%,#100206);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.3;background-image:radial-gradient(circle at 10% 20%,#ff5168 0 1px,transparent 2px),radial-gradient(circle at 80% 70%,#ff5168 0 1px,transparent 2px),radial-gradient(circle at 40% 85%,#ff5168 0 1px,transparent 2px);background-size:130px 170px,190px 210px,230px 180px;animation:drift 14s linear infinite}
+@keyframes drift{to{background-position:0 -170px,0 -210px,0 -180px}}
+.wrap{width:min(1000px,94vw);margin:auto;padding:20px 0 35px;position:relative}
+.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid #9f3d4b;padding:10px 2px 14px;letter-spacing:.16em;font-size:clamp(10px,2vw,14px);color:#d98c98}
+.brand{font-size:clamp(25px,5vw,43px);letter-spacing:.13em;text-align:center;margin:18px 0 2px;color:#f0b1bb;text-shadow:0 0 18px #b71936}
+.subtitle{text-align:center;letter-spacing:.3em;font-size:11px;color:#b96877;margin-bottom:20px}
+.intro{text-align:center;max-width:650px;margin:0 auto 16px;color:#dba5ad;line-height:1.5;font-size:14px}
+.hud{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:0 0 12px}
+.stat{background:linear-gradient(135deg,rgba(91,8,23,.7),rgba(22,3,8,.9));border:1px solid #853044;padding:10px;border-radius:8px;text-align:center}
+.stat small{display:block;color:#c77d89;font-size:10px;letter-spacing:.18em;margin-bottom:4px}
+.stat strong{font-size:20px;color:#ffe0e4;font-weight:normal}
+.game-frame{padding:8px;border:1px solid #a33a4c;border-radius:12px;background:linear-gradient(135deg,rgba(139,12,35,.35),rgba(9,1,4,.9));box-shadow:0 0 35px #5a071c66,inset 0 0 25px #9d1a3040}
+canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#100309;border-radius:7px;touch-action:none}
+.below{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:12px 2px;color:#c77d89;font-size:12px}
+button{font-family:inherit;color:#f5c5cc;background:linear-gradient(135deg,#761226,#310710);border:1px solid #b34b5e;border-radius:7px;padding:11px 17px;letter-spacing:.1em;cursor:pointer}
+button:hover{filter:brightness(1.25);box-shadow:0 0 15px #c22645}
+.controls{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,42px);gap:5px;justify-content:center;margin:12px auto 0}
+.controls button{padding:0;font-size:19px;border-radius:8px;touch-action:manipulation}
+.controls .up{grid-column:2;grid-row:1}.controls .left{grid-column:1;grid-row:2}.controls .down{grid-column:2;grid-row:2}.controls .right{grid-column:3;grid-row:2}
+.note{text-align:center;font-size:11px;color:#a75d6b;margin:10px 0}
+.overlay{position:fixed;inset:0;z-index:5;display:none;place-items:center;padding:18px;background:#080104d9;backdrop-filter:blur(8px)}
+.overlay.show{display:grid}
+.modal{width:min(480px,100%);text-align:center;padding:28px 22px;border:1px solid #b34b5e;border-radius:14px;background:radial-gradient(ellipse at top,#510c1b,#170309 70%);box-shadow:0 0 50px #a7193b66}
+.modal .eyebrow{letter-spacing:.24em;font-size:11px;color:#e59aa5}
+.modal h2{font-size:clamp(26px,7vw,42px);margin:12px 0;color:#ffe0e4;font-weight:normal;text-shadow:0 0 15px #c21f43}
+.modal p{line-height:1.55;color:#e7b2ba}
+.reward{font-size:clamp(18px,4vw,25px);color:white;margin:18px 0}
+.code{display:inline-block;border:1px dashed #e68b9a;padding:12px 18px;letter-spacing:.14em;font-size:18px;color:#ffdce1;background:#390914;margin:8px 0 18px}
+.footer{text-align:center;border-top:1px solid #702337;margin-top:22px;padding-top:14px;color:#a95c6a;letter-spacing:.2em;font-size:10px}
+@media(min-width:700px){.controls{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topline"><span>GIVEAWAYS ✦ COLLAGES</span><span>GAMES ✦ COMMUNICATION</span></div>
+  <h1 class="brand">LIBERTY</h1><div class="subtitle">THE RED ABYSS · ONE LEVEL</div>
+  <p class="intro">Глубоко под алым морем спрятаны жемчужины. Проведи русалочку сквозь щупальца бездны и собери <b>10 жемчужин</b>, чтобы открыть награду.</p>
+  <div class="hud">
+    <div class="stat"><small>PEARLS</small><strong id="score">00 / 10</strong></div>
+    <div class="stat"><small>TIME</small><strong id="time">00:00</strong></div>
+    <div class="stat"><small>ABYSS LEVEL</small><strong id="danger">I</strong></div>
+  </div>
+  <div class="game-frame"><canvas id="game" width="720" height="480" aria-label="Игровое поле"></canvas></div>
+  <div class="below"><span id="status">Нажми «Начать», чтобы погрузиться.</span><button id="start">НАЧАТЬ</button></div>
+  <div class="controls" aria-label="Сенсорное управление">
+    <button class="up" data-dir="up">↑</button><button class="left" data-dir="left">←</button><button class="down" data-dir="down">↓</button><button class="right" data-dir="right">→</button>
+  </div>
+  <div class="note">УПРАВЛЕНИЕ: WASD / СТРЕЛКИ · НА ТЕЛЕФОНЕ — КНОПКИ НИЖЕ</div>
+  <div class="footer">BE A PART OF LIBERTY ✦ ONLY ON LIBERTY</div>
+</div>
+<div class="overlay" id="overlay"><div class="modal">
+  <div class="eyebrow" id="resultEyebrow">LIBERTY · THE RED ABYSS</div>
+  <h2 id="resultTitle">YOU SURVIVED</h2>
+  <p id="resultText">Ты прошла сквозь бездну.</p>
+  <div id="rewardBlock" style="display:none">
+    <div class="reward">Вы выиграли Макиму (Х) от спонсора!!</div>
+    <div class="eyebrow">YOUR REWARD CODE</div>
+    <div class="code">LIBERTY-MAKIMA-X</div>
+    <p style="font-size:12px">Сохрани код и отправь его организаторам Liberty для подтверждения выигрыша.</p>
+  </div>
+  <button id="again">ИГРАТЬ ЕЩЁ РАЗ</button>
+</div></div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const cols=24,rows=16,cell=30,goal=10;
+const scoreEl=document.getElementById('score'),timeEl=document.getElementById('time'),dangerEl=document.getElementById('danger'),statusEl=document.getElementById('status');
+const overlay=document.getElementById('overlay'),resultTitle=document.getElementById('resultTitle'),resultText=document.getElementById('resultText'),rewardBlock=document.getElementById('rewardBlock');
+let snake,dir,nextDir,pearl,score,started,ended,won,startAt,elapsed,tick,lastTick,obstacles;
+const tentacleSets=[
+ [[5,3],[6,3],[7,3],[8,3],[8,4],[8,5],[8,6],[17,10],[17,9],[17,8],[17,7],[16,7],[15,7],[14,7]],
+ [[3,11],[4,11],[5,11],[6,11],[6,10],[6,9],[6,8],[19,3],[19,4],[19,5],[18,5],[17,5],[16,5],[15,5],[14,5]],
+ [[10,2],[11,2],[12,2],[13,2],[13,3],[13,4],[13,5],[4,8],[5,8],[6,8],[7,8],[8,8],[19,11],[18,11],[17,11],[16,11]]
+];
+function reset(){
+ snake=[{x:11,y:8},{x:10,y:8},{x:9,y:8},{x:8,y:8}];dir={x:1,y:0};nextDir={x:1,y:0};
+ score=0;started=false;ended=false;won=false;elapsed=0;startAt=0;tick=175;lastTick=0;obstacles=tentacleSets[0].map(p=>({x:p[0],y:p[1]}));
+ placePearl();updateHud();statusEl.textContent='Нажми «Начать», чтобы погрузиться.';draw();
+}
+function placePearl(){
+ let p;do{p={x:Math.floor(Math.random()*cols),y:Math.floor(Math.random()*rows)}}while(snake.some(s=>s.x===p.x&&s.y===p.y)||obstacles.some(o=>o.x===p.x&&o.y===p.y));pearl=p;
+}
+function updateHud(){scoreEl.textContent=String(score).padStart(2,'0')+' / '+goal;timeEl.textContent=formatTime(elapsed);dangerEl.textContent=score<3?'I':score<6?'II':score<9?'III':'IV'}
+function formatTime(ms){let s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function setDirection(d){if(!started||ended)return;const map={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};let n=map[d];if(n&&!(n.x===-dir.x&&n.y===-dir.y))nextDir=n}
+document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();const m={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'};if(m[k]){e.preventDefault();setDirection(m[k])}});
+document.querySelectorAll('[data-dir]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();setDirection(b.dataset.dir)})});
+document.getElementById('start').onclick=()=>{if(ended)reset();if(!started){started=true;startAt=performance.now();lastTick=startAt;statusEl.textContent='Бездны слышат твой зов…'}};
+document.getElementById('again').onclick=()=>{overlay.classList.remove('show');reset()};
+function finish(win){ended=true;won=win;overlay.classList.add('show');rewardBlock.style.display=win?'block':'none';resultTitle.textContent=win?'YOU SURVIVED':'LOST IN THE ABYSS';resultText.textContent=win?'Ты собрала все 10 жемчужин и выбралась из красной бездны за '+formatTime(elapsed)+'.':'Щупальца бездны настигли тебя. Попробуй ещё раз — жемчужины ждут.'}
+function update(now){
+ if(!started||ended)return;
+ elapsed=now-startAt;
+ if(now-lastTick<tick){updateHud();return}
+ lastTick=now;dir=nextDir;
+ const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+ if(head.x<0||head.x>=cols||head.y<0||head.y>=rows||obstacles.some(o=>o.x===head.x&&o.y===head.y)||snake.some((s,i)=>i<snake.length-1&&s.x===head.x&&s.y===head.y)){finish(false);return}
+ snake.unshift(head);
+ if(head.x===pearl.x&&head.y===pearl.y){score++;tick=Math.max(78,175-score*10);if(score>=goal){updateHud();finish(true);return}placePearl()}
+ else snake.pop();
+ updateHud();
+}
+function drawBackground(){
+ ctx.fillStyle='#100309';ctx.fillRect(0,0,720,480);
+ let g=ctx.createRadialGradient(360,220,20,360,240,480);g.addColorStop(0,'#45101d');g.addColorStop(.55,'#210710');g.addColorStop(1,'#0b0206');ctx.fillStyle=g;ctx.fillRect(0,0,720,480);
+ for(let i=0;i<45;i++){let x=(i*137+Math.floor(performance.now()/65)*(i%3+1))%720,y=(i*83+Math.floor(performance.now()/90)*(i%2+1))%480;ctx.fillStyle='rgba(255,105,128,'+(0.12+(i%4)*.05)+')';ctx.beginPath();ctx.arc(x,y,1+(i%3),0,Math.PI*2);ctx.fill()}
+ ctx.strokeStyle='rgba(191,43,68,.13)';ctx.lineWidth=1;for(let x=0;x<=720;x+=30){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,480);ctx.stroke()}for(let y=0;y<=480;y+=30){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(720,y);ctx.stroke()}
+}
+function drawTentacles(){
+ obstacles.forEach((o,i)=>{let x=o.x*cell+15,y=o.y*cell+15;ctx.save();ctx.shadowColor='#ff234d';ctx.shadowBlur=13;ctx.strokeStyle=i%2?'#9c1837':'#d52b4b';ctx.lineWidth=13;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x-9,y+9);ctx.bezierCurveTo(x-22,y-10,x+18,y-8,x+6,y-22);ctx.stroke();ctx.fillStyle='#f45a70';ctx.beginPath();ctx.arc(x+6,y-22,4,0,Math.PI*2);ctx.fill();ctx.restore()});
+}
+function drawPearl(){
+ if(!pearl)return;let x=pearl.x*cell+15,y=pearl.y*cell+15;ctx.save();ctx.shadowColor='#ff8b9d';ctx.shadowBlur=22;let g=ctx.createRadialGradient(x-5,y-6,1,x,y,13);g.addColorStop(0,'#fff4f5');g.addColorStop(.35,'#ffc0ca');g.addColorStop(1,'#b51d3e');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,10,0,Math.PI*2);ctx.fill();ctx.restore();
+}
+function drawMermaid(){
+ snake.forEach((s,i)=>{
+  let x=s.x*cell+15,y=s.y*cell+15;ctx.save();ctx.translate(x,y);
+  if(i===0){
+   ctx.shadowColor='#ff3159';ctx.shadowBlur=18;
+   let angle=Math.atan2(dir.y,dir.x);ctx.rotate(angle);
+   ctx.fillStyle='#f0a8b5';ctx.beginPath();ctx.ellipse(0,0,12,10,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#18050b';ctx.beginPath();ctx.arc(-2,-3,8,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#ffb7c3';ctx.beginPath();ctx.arc(5,-2,2,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#c52a4b';ctx.beginPath();ctx.moveTo(-8,0);ctx.quadraticCurveTo(-19,-15,-24,-7);ctx.quadraticCurveTo(-17,0,-24,8);ctx.quadraticCurveTo(-13,14,-8,0);ctx.fill();
+  }else{
+   let t=i/snake.length;ctx.shadowColor='#e51d48';ctx.shadowBlur=9;ctx.fillStyle=`hsl(${345-i*1.3},${58+i*.2}%,${39-i*.24}%)`;
+   ctx.beginPath();ctx.ellipse(0,0,11-i*.08,10-i*.07,0,0,Math.PI*2);ctx.fill();
+   ctx.strokeStyle='rgba(255,173,190,.45)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-5,-3);ctx.quadraticCurveTo(0,0,5,3);ctx.stroke();
+  }ctx.restore();
+ });
+}
+function draw(){
+ drawBackground();drawTentacles();drawPearl();drawMermaid();
+ if(!started&&!ended){ctx.fillStyle='rgba(7,1,4,.45)';ctx.fillRect(0,0,720,480);ctx.textAlign='center';ctx.fillStyle='#f2bdc6';ctx.font='26px Georgia';ctx.fillText('THE RED ABYSS',360,220);ctx.font='14px Georgia';ctx.fillStyle='#d58b99';ctx.fillText('СОБЕРИ 10 ЖЕМЧУЖИН',360,250)}
+}
+function loop(now){update(now);draw();requestAnimationFrame(loop)}
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
